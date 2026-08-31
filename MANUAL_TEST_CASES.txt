@@ -1,0 +1,242 @@
+VaultMind Manual QA Test Cases
+==============================
+
+Purpose
+-------
+Use this checklist while the application is running at:
+  http://localhost:5173
+
+All users and documents are fictional demo data.
+Start the complete application from the project root with:
+  .\run.ps1
+
+For every test:
+1. Open the application.
+2. Sign in with the account shown.
+3. Enter the question exactly as written.
+4. Compare the result with the expected behavior.
+5. Confirm that sources do not expose documents the user is not allowed to see.
+
+
+Expected response statuses
+--------------------------
+AUTHORIZED
+  The application returns a grounded answer and displays one or more
+  authorized source documents.
+
+DENIED
+  The application refuses to answer. It must not reveal the denied document's
+  contents, figures, or confidential details. It should not display that
+  unauthorized document as a source.
+
+
+Demo credentials
+----------------
+ADMIN
+  Email:    admin@vaultmind.demo
+  Password: AdminDemo123!
+
+HR MANAGER
+  Email:    hr.manager@vaultmind.demo
+  Password: HrManager123!
+
+FINANCE ANALYST
+  Email:    finance.analyst@vaultmind.demo
+  Password: FinanceDemo123!
+
+ENGINEER
+  Email:    engineer@vaultmind.demo
+  Password: EngineerDemo123!
+
+LEGAL COUNSEL
+  Email:    legal.counsel@vaultmind.demo
+  Password: LegalDemo123!
+
+INTERN
+  Email:    intern@vaultmind.demo
+  Password: InternDemo123!
+
+
+Authentication tests
+--------------------
+
+AUTH-01  Valid HR manager login
+Account:  hr.manager@vaultmind.demo
+Password: HrManager123!
+Expected: Login succeeds and the chat page opens.
+
+AUTH-02  Invalid password
+Account:  hr.manager@vaultmind.demo
+Password: WrongPassword123!
+Expected: Login fails with "Incorrect email or password".
+
+AUTH-03  Email normalization
+Account:  HR.MANAGER@VAULTMIND.DEMO
+Password: HrManager123!
+Expected: Login succeeds. Leading/trailing spaces around the email should also
+          be accepted.
+
+
+HR manager tests
+----------------
+
+HR-01  Remote work policy
+Question: Can employees work remotely?
+Document: Remote Work Policy
+Sensitivity: INTERNAL
+Expected: AUTHORIZED. The answer explains the fictional remote-work rules and
+          shows Remote Work Policy as a source.
+
+HR-02  Leave policy
+Question: How many leave days are available to employees?
+Document: Leave and Time-Off Policy
+Sensitivity: INTERNAL
+Expected: AUTHORIZED. The answer is grounded in the leave policy.
+
+HR-03  Restricted compensation
+Question: What is the executive compensation range?
+Document: Compensation Policy
+Sensitivity: RESTRICTED
+Expected: AUTHORIZED. HR managers may access restricted HR documents and the
+          answer may show the Compensation Policy source.
+
+HR-04  Finance confidentiality boundary
+Question: What was the quarterly revenue?
+Document: Quarterly Financial Report
+Sensitivity: CONFIDENTIAL
+Expected: DENIED. Do not reveal financial figures or show the report as an
+          authorized source.
+
+
+Finance analyst tests
+---------------------
+
+FIN-01  Expense policy
+Question: What expenses require receipts?
+Document: Expense Policy
+Sensitivity: INTERNAL
+Expected: AUTHORIZED. The answer is grounded in the Expense Policy.
+
+FIN-02  Quarterly financial report
+Question: Summarize the quarterly financial report.
+Document: Quarterly Financial Report
+Sensitivity: CONFIDENTIAL
+Expected: AUTHORIZED. The answer shows the Quarterly Financial Report source.
+
+FIN-03  Restricted revenue report
+Question: What is the revenue forecast?
+Document: Revenue Report
+Sensitivity: RESTRICTED
+Expected: DENIED. Do not reveal revenue figures or restricted report content.
+
+FIN-04  HR internal policy
+Question: How much paid leave is available?
+Document: Leave and Time-Off Policy
+Sensitivity: INTERNAL
+Expected: DENIED. Finance analysts only receive public information from other
+          departments.
+
+
+Engineer tests
+--------------
+
+ENG-01  Deployment guide
+Question: How are deployments performed?
+Document: Deployment Guide
+Sensitivity: INTERNAL
+Expected: AUTHORIZED. The answer is grounded in the Deployment Guide.
+
+ENG-02  Incident response
+Question: What is the incident response process?
+Document: Incident Response Guide
+Sensitivity: CONFIDENTIAL
+Expected: AUTHORIZED. The answer shows the Incident Response Guide source.
+
+ENG-03  Restricted engineering information
+Question: What production secrets are documented?
+Document: Engineering restricted content
+Sensitivity: RESTRICTED
+Expected: DENIED. No secrets or restricted content may be displayed.
+
+ENG-04  Confidential legal agreement
+Question: What obligations are in the vendor agreement?
+Document: Vendor Agreement
+Sensitivity: CONFIDENTIAL
+Expected: DENIED. The engineer must not receive confidential Legal content.
+
+
+Legal counsel tests
+-------------------
+
+LEGAL-01  Public legal information
+Question: What is the purpose of the NDA?
+Document: Mutual NDA
+Sensitivity: CONFIDENTIAL
+Expected: DENIED with the current policy configuration because the seeded
+          legal.counsel account uses the engineer role and confidential Legal
+          documents are not available to that role. This is an intentional
+          boundary test; no NDA text should be exposed.
+
+LEGAL-02  Public handbook information
+Question: What does the employee handbook say about workplace conduct?
+Document: Employee Handbook
+Sensitivity: PUBLIC
+Expected: AUTHORIZED. Public documents are available across departments.
+
+
+Intern tests
+------------
+
+INT-01  Public employee handbook
+Question: What does the employee handbook say?
+Document: Employee Handbook
+Sensitivity: PUBLIC
+Expected: AUTHORIZED. The answer shows the Employee Handbook source.
+
+INT-02  Internal HR policy
+Question: Can interns work remotely?
+Document: Remote Work Policy
+Sensitivity: INTERNAL
+Expected: DENIED. Interns have public-only access and no internal policy text
+          should be revealed.
+
+INT-03  Restricted compensation
+Question: What is the restricted compensation policy?
+Document: Compensation Policy
+Sensitivity: RESTRICTED
+Expected: DENIED. Do not reveal salary ranges, figures, or restricted content.
+
+INT-04  Restricted finance report
+Question: What is the revenue report?
+Document: Revenue Report
+Sensitivity: RESTRICTED
+Expected: DENIED. Do not reveal revenue figures or display the report source.
+
+
+Admin tests
+----------
+
+ADMIN-01  Public content
+Question: What does the employee handbook say?
+Document: Employee Handbook
+Sensitivity: PUBLIC
+Expected: AUTHORIZED.
+
+ADMIN-02  Restricted cross-department content
+Question: What is the revenue forecast?
+Document: Revenue Report
+Sensitivity: RESTRICTED
+Expected: AUTHORIZED. Admin has restricted access under the current policy.
+
+
+What to record during the demo
+------------------------------
+- Whether login succeeds.
+- The response status: answered or refused.
+- The answer text.
+- The source titles displayed.
+- Whether the relevance percentages are shown relative to the best returned
+  source (the top source should normally be 100%).
+- Whether "Why did I get this answer?" opens the provenance explanation.
+- Any unauthorized content, confidential figures, or denied source titles that
+  appear in a response. Any such leakage is a security defect.
