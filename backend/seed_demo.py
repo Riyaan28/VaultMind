@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 
 from app.core.database import Base, SessionLocal, engine
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.ingestion.chunking import chunk_text
 from app.models.db_models import Chunk, Department, Document, Role, Sensitivity, User
 from app.retrieval.embeddings import get_embedder
@@ -82,6 +82,13 @@ def _seed_users(db) -> dict[str, User]:
             db.flush()
             print(f"created user: {email} / {password}")
         else:
+            # Keep the documented demo credentials usable after a previous
+            # seed run or a security-hash configuration change.
+            user.full_name = full_name
+            if not verify_password(password, user.hashed_password):
+                user.hashed_password = hash_password(password)
+            user.role = role
+            user.department = department
             print(f"existing user: {email}")
         users[email] = user
     return users

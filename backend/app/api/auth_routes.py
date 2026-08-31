@@ -13,7 +13,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=Token)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == payload.email).first()
+    normalized_email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == normalized_email).first()
 
     # Identical error for "no such user" and "wrong password" so the
     # response can't be used to enumerate valid emails.
@@ -22,7 +23,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             db=db,
             event_type=AuditEventType.LOGIN_FAILURE,
             user=user,  # None if email not found, the User row if password was wrong
-            details={"attempted_email": payload.email, "reason": "invalid_credentials"},
+            details={"attempted_email": normalized_email, "reason": "invalid_credentials"},
         )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
 
