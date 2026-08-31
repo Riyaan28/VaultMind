@@ -1,0 +1,45 @@
+# policies.yaml
+#
+# Role -> per-department MAXIMUM sensitivity level a user in that role
+# may see. "default" applies to any department not explicitly listed
+# for a role (e.g. an Intern looking at a Legal document, or a Finance
+# Analyst looking at an Engineering document).
+#
+# Sensitivity ordinal, low -> high:
+#   public < internal < confidential < restricted
+#
+# This file is loaded by app/policy/engine.py at process startup and
+# cached for the life of the process (see get_policy_engine()).
+# Changing it changes what real users can retrieve or be answered
+# about -- treat edits as a security change requiring review, not a
+# routine config tweak. A restart is required for changes to take
+# effect.
+#
+# Every Role defined in app/models/db_models.py MUST have an entry
+# here with at least a "default" -- engine.py fails fast at startup
+# if one is missing, rather than silently locking everyone in that
+# role out (or worse, defaulting them to full access).
+
+roles:
+  admin:
+    # Admins are for system operation/audit, not a backdoor around
+    # departmental confidentiality by default -- adjust here if the
+    # real requirement is "admins see everything unconditionally."
+    default: restricted
+
+  hr_manager:
+    hr: restricted
+    default: internal
+
+  finance_analyst:
+    finance: confidential
+    default: public
+
+  engineer:
+    engineering: confidential
+    default: public
+
+  intern:
+    # Interns get no elevated access anywhere, including their own
+    # nominal department -- deliberately conservative default.
+    default: public

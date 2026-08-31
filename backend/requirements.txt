@@ -1,0 +1,31 @@
+# --- Web framework ---
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+email-validator==2.2.0
+
+# --- Database ---
+sqlalchemy==2.0.35
+psycopg2-binary==2.9.9
+alembic==1.13.2
+
+# --- Auth (added in Phase 2, listed now so requirements.txt is stable) ---
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.9
+
+# --- Config / env ---
+python-dotenv==1.0.1
+
+# --- Testing ---
+pytest==8.3.3
+httpx==0.27.2
+
+PyYAML==6.0.2
+pypdf==5.0.1
+
+sentence-transformers==3.1.1
+qdrant-client==1.11.3
+rank-bm25==0.2.2
+PyJWT
