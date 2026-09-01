@@ -41,7 +41,7 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://vaultmind:vaultmind_dev_password@postgres:5432/vaultmind
+      DATABASE_URL: postgresql+psycopg2://vaultmind:vaultmind_dev_password@postgres:5432/vaultmind
       QDRANT_URL: http://qdrant:6333
       # The backend runs in Docker, so localhost would refer to this
       # container rather than the Windows host running Ollama.

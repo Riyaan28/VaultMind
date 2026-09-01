@@ -1,5 +1,6 @@
 param(
-    [switch]$Stop
+    [switch]$Stop,
+    [switch]$Rebuild
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,7 +28,17 @@ catch {
 }
 
 Write-Host "Starting VaultMind services..." -ForegroundColor Cyan
-docker compose up -d --build --force-recreate
+$composeArgs = @("compose", "up", "-d")
+if ($Rebuild) {
+    $composeArgs += @("--build", "--force-recreate")
+    Write-Host "Rebuilding containers because -Rebuild was requested." -ForegroundColor Yellow
+}
+else {
+    $composeArgs += "--no-recreate"
+    Write-Host "Starting existing containers without rebuilding." -ForegroundColor Cyan
+}
+
+docker @composeArgs
 if ($LASTEXITCODE -ne 0) {
     throw "Docker Compose could not start the application."
 }
@@ -74,3 +85,4 @@ Write-Host "Frontend: http://localhost:5173"
 Write-Host "Backend:  http://localhost:8000"
 Write-Host "Health:   http://localhost:8000/health"
 Write-Host "`nTo stop the project later: .\run.ps1 -Stop"
+Write-Host "To rebuild the containers after a code or Dockerfile change: .\run.ps1 -Rebuild"
